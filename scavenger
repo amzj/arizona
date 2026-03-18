@@ -1,0 +1,42 @@
+import streamlit as st
+from PIL import Image
+
+st.set_page_config(page_title="Abby & Ethan's Arizona Scout", layout="wide")
+
+st.title("🌵 Team Scout: Arizona Road Trip")
+st.write("Abby & Ethan: Use your 36x lens to find these! Tap and upload your best shot.")
+
+# Shared Team Score
+if 'score' not in st.session_state:
+    st.session_state.score = 0
+    st.session_state.photos = {}
+
+# The Scavenger Hunt List
+items = [
+    {"id": "saguaro", "name": "Saguaro Cactus Hole", "points": 10},
+    {"id": "red_rock", "name": "Red Rock Peak", "points": 15},
+    {"id": "raptor", "name": "Flying Raptor (Hawk/Owl)", "points": 25},
+    {"id": "dino", "name": "Holbrook Dinosaur", "points": 20},
+    {"id": "plane", "name": "Airplane Tail Fin", "points": 5},
+    {"id": "petrified", "name": "Sparkly Petrified Wood", "points": 30}
+]
+
+cols = st.columns(3)
+
+for i, item in enumerate(items):
+    with cols[i % 3]:
+        st.subheader(f"{item['name']}")
+        
+        # Photo Uploader for each item
+        uploaded_file = st.file_input(f"Upload {item['name']} shot", key=item['id'], label_visibility="collapsed")
+        
+        if uploaded_file is not None:
+            image = Image.open(uploaded_file)
+            st.image(image, caption=f"Scout Shot: {item['name']}", use_container_width=True)
+            if item['id'] not in st.session_state.photos:
+                st.session_state.score += item['points']
+                st.session_state.photos[item['id']] = True
+                st.balloons()
+
+st.divider()
+st.header(f"🏆 Total Team Explorer Points: {st.session_state.score}")
